@@ -1,0 +1,10 @@
+{
+  "version": "0.0.1",
+  "name": "my-cockpit-starter-vue",
+  "menu": {
+    "index": {
+      "label": "My Cool Tool",
+      "path": "index.html"
+    }
+  }
+}

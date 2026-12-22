@@ -1,0 +1,37 @@
+{
+  "type": "module",
+  "version": "0.0.1",
+  "name": "my-cockpit-starter-vue",
+  "description": "My Cool Tool",
+  "scripts": {
+    "predev": "node src/infra/prepare-manifest.js",
+    "prebuild": "node src/infra/prepare-manifest.js",
+    "dev": "node src/infra/dev.js",
+    "build": "vite build --config src/config/vite.config.ts",
+    "clean": "node src/infra/clean.js",
+    "format": "prettier --write src/app",
+    "type-check": "vue-tsc --noEmit --project src/tsconfig.json"
+  },
+  "dependencies": {
+    "@patternfly/patternfly": "^6.7.0",
+    "@vue-patternfly/core": "^6.0.0-rc.2",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5",
+    "vue-tsc": "^3.4.4"
+  },
+  "prettier": {
+    "semi": false,
+    "useTabs": false,
+    "tabWidth": 2,
+    "singleQuote": true
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}
