@@ -1,8 +1,8 @@
 {
   "type": "module",
   "version": "0.0.1",
-  "name": "my-cockpit-starter-vue",
-  "description": "My Cool Tool",
+  "name": "cockpit-cron",
+  "description": "Cron",
   "scripts": {
     "predev": "node src/infra/prepare-manifest.js",
     "prebuild": "node src/infra/prepare-manifest.js",

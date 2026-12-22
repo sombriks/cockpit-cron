@@ -1,4 +1,11 @@
-# [my-cockpit-starter-vue][repo]
+# [Cockpit Cron][repo1]
+
+Sample cron admin tool
+
+[repo1]: https://github.com/sombriks/cockpit-cron
+---
+
+## [my-cockpit-starter-vue][repo]
 
 [repo]: https://github.com/sombriks/my-cockpit-starter-vue
 
@@ -28,14 +35,14 @@ Run the rename script, the project folder will be the plugin folder in the
 cockpit installation:
 
 ```bash
-npm pkg set name=your-plugin-name
+npm pkg set name=cockpit-cron
 npm i
 ```
 
 Set the description, it will be used as menu entry in the cockpit web console: 
 
 ```bash
-npm pkg set 'description=My Cool Tool'
+npm pkg set 'description=Cron'
 ```
 
 Then you're good to get started!
