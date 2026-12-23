@@ -15,6 +15,7 @@
   "dependencies": {
     "@patternfly/patternfly": "^6.7.0",
     "@vue-patternfly/core": "^6.0.0-rc.2",
+    "@vueuse/core": "^15.1.0",
     "vue": "^3.5.48"
   },
   "devDependencies": {
