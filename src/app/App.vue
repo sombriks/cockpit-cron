@@ -6,6 +6,9 @@ import {
   PfCardTitle,
 } from '@vue-patternfly/core'
 import { onMounted, ref } from 'vue'
+import JobHeader from './components/JobHeader.vue'
+import JobList from './components/JobList.vue'
+import JobModal from './components/JobModal.vue'
 
 const output = ref('')
 const errorMessage = ref('')
@@ -39,6 +42,9 @@ onMounted(runUname)
 
 <template>
   <main class="pf-v6-c-page">
+    <JobHeader/>
+    <JobList/>
+    <JobModal/>
     <section class="pf-v6-c-page__main-section">
       <h1 class="pf-v6-c-title pf-m-2xl">
         {{ t('Cockpit Vue Plugin') }}

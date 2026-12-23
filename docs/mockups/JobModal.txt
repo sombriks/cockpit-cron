@@ -1,0 +1,59 @@
+┌─ New cron job ────────────────────────────────────────────────────────────────┐
+│                                                                               │
+│ User                                                                          │
+│ [maria ▼]                                                                     │
+│                                                                               │
+│ Command                                                                       │
+│ [_______________________________________________________________________]   │
+│                                                                               │
+│ [✓] Job is enabled                                                            │
+│                                                                               │
+│ Schedule                                                                      │
+│ ○ Simple    ○ Advanced                                                        │
+│                                                                               │
+│ Simple schedule                                                               │
+│ Run: [At a specific time ▼]                                                   │
+│                                                                               │
+│ ┌─ Schedule options ───────────────────────────────────────────────────────┐  │
+│ │ ○ Every minute                                                          │  │
+│ │ ○ Every hour                                                            │  │
+│ │ ● At a specific time                                                    │  │
+│ │   Time: [08:30]                                                         │  │
+│ │ ○ On a specific day                                                     │  │
+│ │   Date and time: [2026-12-24] [08:30]                                   │  │
+│ │ ○ Every N days                                                          │  │
+│ │   Every [2] days at [08:30]                                             │  │
+│ └─────────────────────────────────────────────────────────────────────────┘  │
+│                                                                               │
+│ Cron expression                                                               │
+│ 30 8 * * *                                                                    │
+│                                                                               │
+│ Human-readable summary: Every day at 08:30                                    │
+│                                                                               │
+│ [Cancel]                                                   [Save job]         │
+└───────────────────────────────────────────────────────────────────────────────┘
+
+Advanced schedule (when Advanced is selected):
+
+┌─ Schedule ────────────────────────────────────────────────────────────────────┐
+│ ○ Simple    ● Advanced                                                        │
+│                                                                               │
+│ Minute       [30____]   Hour         [8______]                                │
+│ Day of month [*_____]   Month        [*______]                                │
+│ Day of week  [*_____]                                                        │
+│                                                                               │
+│ Cron expression                                                               │
+│ 30 8 * * *                                                                    │
+│                                                                               │
+│ Human-readable summary: Every day at 08:30                                    │
+└───────────────────────────────────────────────────────────────────────────────┘
+
+Behavior and notes:
+- Ask for the target user first, then the command, enabled state, and schedule.
+- Simple mode offers: every minute, every hour, at a specific time, on a
+  specific day, and every N days. If none fit, the user can switch to Advanced.
+- Advanced mode edits the five cron fields directly.
+- Always show the resulting cron expression immediately after the schedule
+  controls in both modes, along with a human-readable summary.
+- The target-user choices depend on the user's Cockpit administrative
+  privileges, as described in JobHeader.txt.

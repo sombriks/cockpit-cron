@@ -1,0 +1,20 @@
+┌─ Cron Jobs ───────────────────────────────────────────────────────────────────┐
+│ Daemon: ● running (cron)                                      [+ New job]     │
+├───────────────────────────────────────────────────────────────────────────────┤
+│ User: [System / all users ▼]   Filter jobs: [_____________________________]  │
+└───────────────────────────────────────────────────────────────────────────────┘
+
+Daemon status:
+  ● running (cron)      cron service is running
+  ● running (crond)     crond service is running
+  ○ stopped             service found but not running
+  ? unavailable         no compatible daemon found or permission denied
+
+User filter and permissions:
+  Without administrative privileges in Cockpit, the user selector is disabled
+  and shows only the logged-in user's jobs.
+  With administrative privileges, the selector allows choosing root or another
+  individual user. System / all users shows jobs from every user.
+
+The free-text field filters the displayed jobs. The New job button starts
+creating a job; the target user follows the selected scope and permissions.
