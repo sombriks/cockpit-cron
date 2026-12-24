@@ -20,8 +20,30 @@ function parseCronUsers(output: string): CronUser[] {
 
 function hasCronJobs(crontab: string): boolean {
   return crontab.split(/\r?\n/).some((line) => {
-    const trimmed = line.trim()
-    return trimmed.length > 0 && !trimmed.startsWith('#') && !/^[A-Za-z_][A-Za-z0-9_]*=/.test(trimmed)
+    let entry = line.trim()
+
+    if (entry.startsWith('#')) entry = entry.slice(1).trim()
+    if (!entry || /^[A-Za-z_][A-Za-z0-9_]*=/.test(entry)) return false
+
+    if (
+      /^@(reboot|yearly|annually|monthly|weekly|daily|midnight|hourly)\s+\S/.test(
+        entry,
+      )
+    ) {
+      return true
+    }
+
+    const fields = entry.split(/\s+/)
+    const [minute, hour, dayOfMonth, month, dayOfWeek] = fields
+
+    return (
+      fields.length >= 6 &&
+      /^[0-9*/,-]+$/.test(minute) &&
+      /^[0-9*/,-]+$/.test(hour) &&
+      /^[0-9*/,-]+$/.test(dayOfMonth) &&
+      /^[A-Za-z0-9*/,-]+$/.test(month) &&
+      /^[A-Za-z0-9*/,-]+$/.test(dayOfWeek)
+    )
   })
 }
 

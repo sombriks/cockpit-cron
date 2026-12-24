@@ -1,12 +1,13 @@
 // src/infra/prepare-manifest.js
 
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const packageJson = JSON.parse(
-  await readFile(resolve(projectRoot, 'package.json'), 'utf8'),
+  readFileSync(resolve(projectRoot, 'package.json'), 'utf8'),
 )
 
 if (!packageJson.name || !packageJson.version) {

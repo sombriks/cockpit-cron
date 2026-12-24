@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -6,7 +6,7 @@ import { build } from 'vite'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const packageJson = JSON.parse(
-  await readFile(resolve(projectRoot, 'package.json'), 'utf8'),
+  readFileSync(resolve(projectRoot, 'package.json'), 'utf8') ,
 )
 
 if (!packageJson.name) {

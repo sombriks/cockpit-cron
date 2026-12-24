@@ -1,20 +1,20 @@
-┌─ New cron job ────────────────────────────────────────────────────────────────┐
-│                                                                               │
-│ User                                                                          │
-│ [maria ▼]                                                                     │
-│                                                                               │
-│ Command                                                                       │
+┌─ New cron job ───────────────────────────────────────────────────────────────┐
+│                                                                              │
+│ User                                                                         │
+│ [maria ▼]                                                                    │
+│                                                                              │
+│ Command                                                                      │
 │ [_______________________________________________________________________]   │
-│                                                                               │
-│ [✓] Job is enabled                                                            │
-│                                                                               │
-│ Schedule                                                                      │
-│ ○ Simple    ○ Advanced                                                        │
-│                                                                               │
-│ Simple schedule                                                               │
-│ Run: [At a specific time ▼]                                                   │
-│                                                                               │
-│ ┌─ Schedule options ───────────────────────────────────────────────────────┐  │
+│                                                                              │
+│ [✓] Job is enabled                                                           │
+│                                                                              │
+│ Schedule                                                                     │
+│ ○ Simple    ○ Advanced                                                       │
+│                                                                              │
+│ Simple schedule                                                              │
+│ Run: [At a specific time ▼]                                                  │
+│                                                                              │
+│ ┌─ Schedule options ───────────────────────────────────────────────────────┐ │
 │ │ ○ Every minute                                                          │  │
 │ │ ○ Every hour                                                            │  │
 │ │ ● At a specific time                                                    │  │
@@ -24,29 +24,29 @@
 │ │ ○ Every N days                                                          │  │
 │ │   Every [2] days at [08:30]                                             │  │
 │ └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                               │
-│ Cron expression                                                               │
-│ 30 8 * * *                                                                    │
-│                                                                               │
-│ Human-readable summary: Every day at 08:30                                    │
-│                                                                               │
-│ [Cancel]                                                   [Save job]         │
-└───────────────────────────────────────────────────────────────────────────────┘
+│                                                                              │
+│ Cron expression                                                              │
+│ 30 8 * * *                                                                   │
+│                                                                              │
+│ Human-readable summary: Every day at 08:30                                   │
+│                                                                              │
+│ [Cancel]                                                   [Save job]        │
+└──────────────────────────────────────────────────────────────────────────────┘
 
 Advanced schedule (when Advanced is selected):
 
-┌─ Schedule ────────────────────────────────────────────────────────────────────┐
-│ ○ Simple    ● Advanced                                                        │
-│                                                                               │
-│ Minute       [30____]   Hour         [8______]                                │
-│ Day of month [*_____]   Month        [*______]                                │
+┌─ Schedule ───────────────────────────────────────────────────────────────────┐
+│ ○ Simple    ● Advanced                                                       │
+│                                                                              │
+│ Minute       [30____]   Hour         [8______]                               │
+│ Day of month [*_____]   Month        [*______]                               │
 │ Day of week  [*_____]                                                        │
-│                                                                               │
-│ Cron expression                                                               │
-│ 30 8 * * *                                                                    │
-│                                                                               │
-│ Human-readable summary: Every day at 08:30                                    │
-└───────────────────────────────────────────────────────────────────────────────┘
+│                                                                              │
+│ Cron expression                                                              │
+│ 30 8 * * *                                                                   │
+│                                                                              │
+│ Human-readable summary: Every day at 08:30                                   │
+└──────────────────────────────────────────────────────────────────────────────┘
 
 Behavior and notes:
 - Ask for the target user first, then the command, enabled state, and schedule.

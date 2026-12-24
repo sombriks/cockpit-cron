@@ -1,11 +1,12 @@
-import { readFile, rm } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const packageJson = JSON.parse(
-  await readFile(resolve(projectRoot, 'package.json'), 'utf8'),
+  readFileSync(resolve(projectRoot, 'package.json'), 'utf8'),
 )
 
 if (
