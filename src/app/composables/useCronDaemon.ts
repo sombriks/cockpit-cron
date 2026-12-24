@@ -1,64 +1,76 @@
+import { createGlobalState } from '@vueuse/core'
 import { computed, ref } from 'vue'
+import { useCockpitCommand } from './useCockpitCommand'
 
 type CronService = 'cron' | 'crond'
 type DetectedService = CronService | 'unknown'
 
-const detectedService = ref<DetectedService>('unknown')
-const active = ref(false)
-const interval = ref(30_000)
+export interface ServiceState {
+  name: CronService
+  running: boolean
+}
 
-const running = computed(() => active.value)
-const name = computed(() => detectedService.value)
-
-async function getServiceState(service: CronService): Promise<boolean | null> {
-  try {
-    const loadState = await window.cockpit.spawn([
+const useSharedCronDaemon = createGlobalState(() => {
+  const interval = ref(30_000)
+  const refreshToken = ref(0)
+  const cronCommand = computed(() => {
+    refreshToken.value
+    return [
       'systemctl',
       'show',
       '--property=LoadState',
-      '--value',
-      service,
-    ])
-
-    if (loadState.trim() !== 'loaded') {
-      return null
-    }
-
-    const activeState = await window.cockpit.spawn([
-      'systemctl',
-      'show',
       '--property=ActiveState',
       '--value',
-      service,
-    ])
+      'cron',
+    ]
+  })
+  const crondCommand = computed(() => {
+    refreshToken.value
+    return [
+      'systemctl',
+      'show',
+      '--property=LoadState',
+      '--property=ActiveState',
+      '--value',
+      'crond',
+    ]
+  })
 
-    return activeState.trim() === 'active'
-  } catch {
-    return null
+  const cron = useCockpitCommand(cronCommand)
+  const crond = useCockpitCommand(crondCommand)
+
+  const cronState = computed<ServiceState | null>(() => {
+    if (cron.error.value || !cron.data.value) return null
+
+    const [loadState, activeState] = cron.data.value.trim().split(/\s+/)
+    return loadState === 'loaded'
+      ? { name: 'cron', running: activeState === 'active' }
+      : null
+  })
+
+  const crondState = computed<ServiceState | null>(() => {
+    if (crond.error.value || !crond.data.value) return null
+
+    const [loadState, activeState] = crond.data.value.trim().split(/\s+/)
+    return loadState === 'loaded'
+      ? { name: 'crond', running: activeState === 'active' }
+      : null
+  })
+
+  const detectedState = computed(() => cronState.value ?? crondState.value)
+  const running = computed(() => detectedState.value?.running ?? false)
+  const name = computed<DetectedService>(
+    () => detectedState.value?.name ?? 'unknown',
+  )
+
+  function refresh(): void {
+    if (cron.isLoading.value || crond.isLoading.value) return
+    refreshToken.value += 1
   }
-}
 
-async function refresh(): Promise<void> {
-  const cronState = await getServiceState('cron')
-  const crondState = await getServiceState('crond')
-
-  if (cronState !== null) {
-    detectedService.value = 'cron'
-    active.value = cronState
-  } else if (crondState !== null) {
-    detectedService.value = 'crond'
-    active.value = crondState
-  } else {
-    detectedService.value = 'unknown'
-    active.value = false
-  }
-}
+  return { running, name, interval, refresh }
+})
 
 export function useCronDaemon() {
-  return {
-    running,
-    name,
-    interval,
-    refresh,
-  }
+  return useSharedCronDaemon()
 }

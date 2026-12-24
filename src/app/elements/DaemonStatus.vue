@@ -9,9 +9,7 @@ void refresh()
 </script>
 
 <template>
-  <span>
-    {{ running ? 'running' : 'stopped' }} ({{ name }})
-  </span>
+  <span> {{ running ? 'running' : 'stopped' }} ({{ name }}) </span>
 </template>
 
 <style scoped></style>
