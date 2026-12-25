@@ -7,15 +7,21 @@ export interface CronUser {
   uid: number
 }
 
-function parseCronUsers(output: string): CronUser[] {
-  return output
-    .split(/\r?\n/)
-    .filter(Boolean)
-    .map((line) => {
-      const [username, uid] = line.split('\t')
-      return { username, uid: Number(uid) }
-    })
-    .filter((user) => user.username && Number.isInteger(user.uid))
+function parseCronUsers(output: string) {
+  const eligibleUsers: CronUser[] = []
+  const usersWithCronJobs: CronUser[] = []
+
+  for (const line of output.split(/\r?\n/).filter(Boolean)) {
+    const [username, uid, hasJobs] = line.split('\t')
+    const user = { username, uid: Number(uid) }
+
+    if (!user.username || !Number.isInteger(user.uid)) continue
+
+    eligibleUsers.push(user)
+    if (hasJobs === '1') usersWithCronJobs.push(user)
+  }
+
+  return { eligibleUsers, usersWithCronJobs }
 }
 
 function hasCronJobs(crontab: string): boolean {
@@ -65,15 +71,19 @@ const useSharedCronUsers = createGlobalState(() => {
         ['/bin/sh', '-c', listCronUsersScript],
         { superuser: 'require' },
       )
-      cronUsersSource.value = parseCronUsers(output)
+      const userLists = parseCronUsers(output)
+      eligibleUsersSource.value = userLists.eligibleUsers
+      cronUsersSource.value = userLists.usersWithCronJobs
       return
     }
 
     if (!currentUserSource.value) {
+      eligibleUsersSource.value = []
       cronUsersSource.value = []
       return
     }
 
+    eligibleUsersSource.value = [currentUserSource.value]
     try {
       const crontab = await window.cockpit.spawn(['crontab', '-l'])
       cronUsersSource.value = hasCronJobs(crontab)

@@ -7,9 +7,9 @@ printf '%s\n' "$passwd_entries" |
   while IFS=: read -r username _ uid _ _ _ _; do
     [ -n "$username" ] || continue
 
-    crontab_content=$(crontab -u "$username" -l 2>/dev/null) || continue
-
-    if printf '%s\n' "$crontab_content" | awk '
+    has_cron_jobs=0
+    if crontab_content=$(crontab -u "$username" -l 2>/dev/null); then
+      if printf '%s\n' "$crontab_content" | awk '
       function numeric_field(value) {
         return value ~ /^[0-9*\/,-]+$/
       }
@@ -42,7 +42,10 @@ printf '%s\n' "$passwd_entries" |
         }
       }
       END { exit !found }
-    '; then
-      printf '%s\t%s\n' "$username" "$uid"
+      '; then
+        has_cron_jobs=1
+      fi
     fi
+
+    printf '%s\t%s\t%s\n' "$username" "$uid" "$has_cron_jobs"
   done
