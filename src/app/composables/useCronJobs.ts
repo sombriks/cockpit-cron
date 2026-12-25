@@ -24,6 +24,11 @@ export type CronRule =
   | { kind: 'fields'; fields: CronScheduleFields }
   | { kind: 'special'; expression: CronSpecialSchedule }
 
+export type CronRuleDraft =
+  | { kind: 'fields'; fields: CronScheduleFields }
+  | { kind: 'special'; expression: CronSpecialSchedule | '' }
+  | null
+
 export interface CronTask {
   id: string
   owner: CronUser
@@ -32,6 +37,18 @@ export interface CronTask {
   schedule: CronRule
   source: string
 }
+
+export interface CronTaskDraft {
+  owner: CronUser | null
+  enabled: boolean
+  commandLine: string
+  schedule: CronRuleDraft
+}
+
+export type CurrentTask =
+  | { mode: 'edit'; task: CronTask }
+  | { mode: 'create'; task: CronTaskDraft }
+  | null
 
 export interface Crontab {
   owner: CronUser
@@ -46,7 +63,7 @@ export interface JobSortCriteria {
 
 const useSharedCronJobs = createGlobalState(() => {
   const cronTabs = ref<Crontab[]>([])
-  const currentTask = ref<CronTask | null>(null)
+  const currentTask = ref<CurrentTask>(null)
   const selectedUser = ref<CronUser | null>(null)
   const query = ref('')
   const debouncedQuery = refDebounced(query, 300)
@@ -201,6 +218,10 @@ const useSharedCronJobs = createGlobalState(() => {
     }
   }
 
+  function remove(task: CronTask) {
+    // TODO remove from user contab, save it and reload all crontabs again
+  }
+
   watch(
     [selectedUser, usersWithCronJobs],
     async ([user, users], _previousValues, onCleanup) => {
@@ -214,9 +235,7 @@ const useSharedCronJobs = createGlobalState(() => {
       cronTabs.value = []
       if (targetUsers.length === 0) return
 
-      const results = await Promise.allSettled(
-        targetUsers.map(loadUserCrontab),
-      )
+      const results = await Promise.allSettled(targetUsers.map(loadUserCrontab))
       if (stale) return
 
       cronTabs.value = results.flatMap((result) => {
@@ -236,6 +255,7 @@ const useSharedCronJobs = createGlobalState(() => {
     query,
     sortCriteria,
     totalCount,
+    remove,
   }
 })
 
