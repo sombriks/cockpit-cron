@@ -51,11 +51,10 @@ const useSharedCronJobs = createGlobalState(() => {
   const query = ref('')
   const debouncedQuery = refDebounced(query, 300)
   const sortCriteria = ref<JobSortCriteria | null>(null)
-  const totalCount = ref(0)
 
-  const allCronTasks = computed(() =>
-    cronTabs.value.flatMap((tab) => tab.tasks),
-  )
+  const allCronTasks = computed(() => {
+    return cronTabs.value.flatMap((tab) => tab.tasks)
+  })
   const cronTasks = computed(() => {
     const normalizedQuery = debouncedQuery.value.trim().toLocaleLowerCase()
     const filteredTasks = allCronTasks.value.filter((task) => {
@@ -103,8 +102,9 @@ const useSharedCronJobs = createGlobalState(() => {
         }),
     )
   })
+  const totalCount = computed(() => allCronTasks.value.length)
 
-  const { currentUser, isAdmin, usersWithCronJobs } = useCronUsers()
+  const { isAdmin, usersWithCronJobs } = useCronUsers()
 
   function parseSchedule(schedule: string): CronRule {
     const normalizedSchedule = schedule.trim()
@@ -187,12 +187,6 @@ const useSharedCronJobs = createGlobalState(() => {
   }
 
   async function loadUserCrontab(user: CronUser): Promise<Crontab> {
-    const isCurrentUser = user.username === currentUser.value?.username
-
-    if (!isAdmin.value && !isCurrentUser) {
-      throw new Error("Cannot load another user's crontab without admin access")
-    }
-
     const command = isAdmin.value
       ? ['crontab', '-u', user.username, '-l']
       : ['crontab', '-l']
@@ -200,39 +194,37 @@ const useSharedCronJobs = createGlobalState(() => {
       ? { superuser: 'require' as const }
       : undefined
     const source = await window.cockpit.spawn(command, options)
-
     return {
       owner: user,
       source,
-      tasks: [],
+      tasks: parseTasks(user, source),
     }
   }
 
-  const targetUsers = computed<CronUser[]>(() => {
-    if (!selectedUser.value) return usersWithCronJobs.value
-
-    return usersWithCronJobs.value.filter(
-      (user) => user.username === selectedUser.value?.username,
-    )
-  })
-
   watch(
-    targetUsers,
-    async (users, _previousUsers, onCleanup) => {
+    [selectedUser, usersWithCronJobs],
+    async ([user, users], _previousValues, onCleanup) => {
       let stale = false
       onCleanup(() => {
         stale = true
       })
 
-      cronTabs.value = []
-      if (users.length === 0) return
+      const targetUsers = user ? [user] : users
 
-      try {
-        const nextCronTabs = await Promise.all(users.map(loadUserCrontab))
-        if (!stale) cronTabs.value = nextCronTabs
-      } catch (error) {
-        if (!stale) console.error('Could not load user crontabs', error)
-      }
+      cronTabs.value = []
+      if (targetUsers.length === 0) return
+
+      const results = await Promise.allSettled(
+        targetUsers.map(loadUserCrontab),
+      )
+      if (stale) return
+
+      cronTabs.value = results.flatMap((result) => {
+        if (result.status === 'fulfilled') return [result.value]
+
+        console.error('Could not load user crontab', result.reason)
+        return []
+      })
     },
     { immediate: true },
   )
