@@ -1,28 +1,32 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
+import type { CronUser } from '../composables/useCronUsers'
 import { useCronUsers } from '../composables/useCronUsers'
-import { useCronJobs } from '../composables/useCronJobs'
 
-const props = defineProps({ allUsers: { default: false } })
+const props = withDefaults(defineProps<{ allUsers?: boolean }>(), {
+  allUsers: false,
+})
+const selectedUser = defineModel<CronUser | null>({ required: true })
 
-const { isAdmin, usersWithCronJobs, eligibleUsers, currentUser, refresh } =
-  useCronUsers()
-const { selectedUser } = useCronJobs()
+const { usersWithCronJobs, eligibleUsers, refresh } = useCronUsers()
 
 const users = computed(() =>
   props.allUsers ? eligibleUsers.value : usersWithCronJobs.value,
+)
+const nullOptionLabel = computed(() =>
+  props.allUsers ? 'Select user' : 'All users',
 )
 
 onMounted(refresh)
 </script>
 
 <template>
-  <div>
-    <p>Admin: {{ isAdmin }}</p>
-    <p>Users {{ users }}</p>
-    <p>Current user {{ currentUser }}</p>
-    <p>Selected user {{ selectedUser }}</p>
-  </div>
+  <select v-model="selectedUser" :aria-label="nullOptionLabel">
+    <option :value="null">{{ nullOptionLabel }}</option>
+    <option v-for="user in users" :key="user.username" :value="user">
+      {{ user.username }}
+    </option>
+  </select>
 </template>
 
 <style scoped></style>

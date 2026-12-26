@@ -27,7 +27,7 @@ A side effect occurs when a change in derived state is observed and causes an
 event outside the state graph. For example, when the user changes the _theme_,
 an effect can observe the reactive theme value and persist it.
 
-Side effects may trigger new event ingress.
+Side effects may trigger a new event ingress.
 
 ## Composables
 
@@ -51,3 +51,18 @@ effects.
 An element is the smallest UI piece. It primarily presents state and may emit
 minor side effects. Unlike a control, an element does not change the value it
 presents.
+
+## Development cycle
+
+Incremental feature development can follow these steps to deliver a working
+feature:
+
+1. Define the mockup and overall use case.
+2. Add or adjust components for each identified flow.
+3. Add controls and elements, or reuse existing ones.
+4. Wire everything together with props and events.
+5. Extract shared behavior into composables.
+
+Repeat the cycle as the feature evolves. Over time, more composables, elements,
+and controls will emerge, producing a richer idiom for expressing new features.
+

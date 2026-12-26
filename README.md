@@ -16,7 +16,7 @@ Starter project for [Cockpit][cockpit] plugins written in [vue][vue]
 
 ## What is Cockpit
 
-It's the best way to manage your linux server over a web interface.
+It's the best way to manage your Linux server over a web interface.
 
 ## What is Vue
 
@@ -49,7 +49,7 @@ Then you're good to get started!
 
 ## Requirements
 
-- A linux box with a working, running cockpit installation
+- A Linux box with a working, running cockpit installation
 - Node.js 26 LTS and npm installed
 - Write permissions on `~/.local/share/cockpit/`
 
