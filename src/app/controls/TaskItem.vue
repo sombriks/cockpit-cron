@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import type { CronTask } from '../composables/useCronJobs'
-import { useCronJobs } from '../composables/useCronJobs'
+import { type CronTask, useCronJobs } from '../composables/useCronJobs'
 
 const props = defineProps<{ item: CronTask }>()
 

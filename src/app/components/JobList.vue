@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import TaskFooter from '../controls/TaskFooter.vue'
 import TaskHeader from '../controls/TaskHeader.vue'
 import TaskItem from '../controls/TaskItem.vue'
-import TaskFooter from '../controls/TaskFooter.vue'
 import { useCronJobs } from '../composables/useCronJobs'
 
 const { cronTasks, sortCriteria, totalCount } = useCronJobs()

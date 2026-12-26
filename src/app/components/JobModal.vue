@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useCloned } from '@vueuse/core'
+import AdvancedScheduleEditor from '../controls/AdvancedScheduleEditor.vue'
+import CommandInput from '../controls/CommandInput.vue'
+import SimpleScheduleEditor from '../controls/SimpleScheduleEditor.vue'
+import UserSelection from '../controls/UserSelection.vue'
 import { useCronJobs } from '../composables/useCronJobs'
-import { useCronUsers } from '../composables/useCronUsers'
 
-const { currentTask, selectedUser, save } = useCronJobs()
-const { isAdmin, eligibleUsers, currentUser } = useCronUsers()
+const { currentTask, save } = useCronJobs()
 
 const taskSource = computed(() => currentTask.value?.task ?? null)
 
@@ -19,13 +21,12 @@ function doSave() {
 </script>
 
 <template>
-  <div>
-    <p>modal</p>
-    <p>task: {{ task }}</p>
-    <p>selectedUser: {{ selectedUser }}</p>
-    <p>isAdmin: {{ isAdmin }}</p>
-    <p>currentTask: {{ currentTask }}</p>
-    <p v-if="task"><input type="checkbox" v-model="task.enabled" /></p>
+  <div v-if="task">
+    <UserSelection allUsers v-model="task.owner" />
+    <p><input type="checkbox" v-model="task.enabled" /></p>
+    <CommandInput v-model="task.commandLine" />
+    <SimpleScheduleEditor v-model="task.schedule" />
+    <AdvancedScheduleEditor v-model="task.schedule" />
     <button @click="currentTask = null">cancel</button>
     <button @click="doSave">save</button>
   </div>
