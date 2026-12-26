@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { type CronUser, useCronUsers } from '../composables/useCronUsers'
+import type { CronUser } from '../types/cron'
+import { useCronUsers } from '../composables/useCronUsers'
 
 const props = withDefaults(defineProps<{ allUsers?: boolean }>(), {
   allUsers: false,

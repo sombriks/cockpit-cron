@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { type CronTaskDraft, useCronJobs } from '../composables/useCronJobs'
+import type { CronTaskDraft } from '../types/cron'
+import { useCronJobs } from '../composables/useCronJobs'
 
 const { currentTask } = useCronJobs()
 

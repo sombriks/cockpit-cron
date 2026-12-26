@@ -30,7 +30,7 @@ printf '%s\n' "$passwd_entries" |
 
         if (line == "") next
         if (line ~ /^[A-Za-z_][A-Za-z0-9_]*=/) next
-        if (line ~ /^@(reboot|yearly|annually|monthly|weekly|daily|midnight|hourly)[[:space:]]+[^[:space:]]/) {
+        if (line ~ /^@[[:alnum:]_-]+[[:space:]]+[^[:space:]]/) {
           found = 1
           exit
         }

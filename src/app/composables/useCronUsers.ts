@@ -1,11 +1,7 @@
 import { computed, ref } from 'vue'
 import { createGlobalState } from '@vueuse/core'
 import listCronUsersScript from '../assets/list-cron-users.sh?raw'
-
-export interface CronUser {
-  username: string
-  uid: number
-}
+import { cronSpecialSchedules, type CronUser } from '../types/cron'
 
 function parseCronUsers(output: string) {
   const eligibleUsers: CronUser[] = []
@@ -31,10 +27,10 @@ function hasCronJobs(crontab: string): boolean {
     if (entry.startsWith('#')) entry = entry.slice(1).trim()
     if (!entry || /^[A-Za-z_][A-Za-z0-9_]*=/.test(entry)) return false
 
+    const scheduleName = entry.split(/\s+/, 1)[0]
     if (
-      /^@(reboot|yearly|annually|monthly|weekly|daily|midnight|hourly)\s+\S/.test(
-        entry,
-      )
+      cronSpecialSchedules.some((schedule) => schedule.value === scheduleName) &&
+      entry.split(/\s+/).length > 1
     ) {
       return true
     }

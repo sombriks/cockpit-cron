@@ -1,65 +1,18 @@
 import { computed, ref, watch } from 'vue'
 import { createGlobalState, refDebounced } from '@vueuse/core'
-import { type CronUser, useCronUsers } from './useCronUsers'
-
-export interface CronScheduleFields {
-  minute: string
-  hour: string
-  dayOfMonth: string
-  month: string
-  dayOfWeek: string
-}
-
-export type CronSpecialSchedule =
-  | '@reboot'
-  | '@yearly'
-  | '@annually'
-  | '@monthly'
-  | '@weekly'
-  | '@daily'
-  | '@midnight'
-  | '@hourly'
-
-export type CronRule =
-  | { kind: 'fields'; fields: CronScheduleFields }
-  | { kind: 'special'; expression: CronSpecialSchedule }
-
-export type CronRuleDraft =
-  | { kind: 'fields'; fields: CronScheduleFields }
-  | { kind: 'special'; expression: CronSpecialSchedule | '' }
-  | null
-
-export interface CronTask {
-  id: string
-  owner: CronUser
-  enabled: boolean
-  commandLine: string
-  schedule: CronRule
-  source: string
-}
-
-export interface CronTaskDraft {
-  owner: CronUser | null
-  enabled: boolean
-  commandLine: string
-  schedule: CronRuleDraft
-}
-
-export type CurrentTask =
-  | { mode: 'edit'; task: CronTask }
-  | { mode: 'create'; task: CronTaskDraft }
-  | null
-
-export interface Crontab {
-  owner: CronUser
-  source: string
-  tasks: CronTask[]
-}
-
-export interface JobSortCriteria {
-  field: string
-  direction: 'asc' | 'desc'
-}
+import {
+  cronSpecialSchedules,
+  type CronRule,
+  type CronRuleDraft,
+  type CronSpecialSchedule,
+  type CronTask,
+  type CronTaskDraft,
+  type CronUser,
+  type Crontab,
+  type CurrentTask,
+  type JobSortCriteria,
+} from '../types/cron'
+import { useCronUsers } from './useCronUsers'
 
 const useSharedCronJobs = createGlobalState(() => {
   const cronTabs = ref<Crontab[]>([])
@@ -125,21 +78,14 @@ const useSharedCronJobs = createGlobalState(() => {
 
   function parseSchedule(schedule: string): CronRule {
     const normalizedSchedule = schedule.trim()
-    const specialSchedules: CronSpecialSchedule[] = [
-      '@reboot',
-      '@yearly',
-      '@annually',
-      '@monthly',
-      '@weekly',
-      '@daily',
-      '@midnight',
-      '@hourly',
-    ]
+    const specialSchedule = cronSpecialSchedules.find(
+      (candidate) => candidate.value === normalizedSchedule,
+    )
 
-    if (specialSchedules.includes(normalizedSchedule as CronSpecialSchedule)) {
+    if (specialSchedule) {
       return {
         kind: 'special',
-        expression: normalizedSchedule as CronSpecialSchedule,
+        expression: specialSchedule.value,
       }
     }
 
