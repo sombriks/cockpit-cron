@@ -4,12 +4,18 @@ import { useCloned } from '@vueuse/core'
 import { useCronJobs } from '../composables/useCronJobs'
 import { useCronUsers } from '../composables/useCronUsers'
 
-const { currentTask, selectedUser } = useCronJobs()
+const { currentTask, selectedUser, save } = useCronJobs()
 const { isAdmin, eligibleUsers, currentUser } = useCronUsers()
 
 const taskSource = computed(() => currentTask.value?.task ?? null)
 
 const { cloned: task } = useCloned(taskSource)
+
+const validTask = computed(() => task?.value) // implement validations
+
+function doSave() {
+  if (validTask.value) save(validTask.value)
+}
 </script>
 
 <template>
@@ -21,7 +27,7 @@ const { cloned: task } = useCloned(taskSource)
     <p>currentTask: {{ currentTask }}</p>
     <p v-if="task"><input type="checkbox" v-model="task.enabled" /></p>
     <button @click="currentTask = null">cancel</button>
-    <button>save</button>
+    <button @click="doSave">save</button>
   </div>
 </template>
 

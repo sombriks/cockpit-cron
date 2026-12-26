@@ -219,7 +219,14 @@ const useSharedCronJobs = createGlobalState(() => {
   }
 
   function remove(task: CronTask) {
-    // TODO remove from user contab, save it and reload all crontabs again
+    // TODO remove from user contab, save it and reload all cron tabs again
+    console.log('remove', task)
+  }
+
+  function save(task: CronTask|CronTaskDraft) {
+    // TODO save new or update task from user contab, save it and reload all crontabs again
+    console.log('save', task)
+    console.log('cron tabs', cronTabs.value)
   }
 
   watch(
@@ -256,6 +263,7 @@ const useSharedCronJobs = createGlobalState(() => {
     sortCriteria,
     totalCount,
     remove,
+    save,
   }
 })
 
