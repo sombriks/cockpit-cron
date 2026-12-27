@@ -1,5 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { createGlobalState, refDebounced } from '@vueuse/core'
+import { useCronUsers } from './useCronUsers'
 import {
   cronSpecialSchedules,
   type CronRule,
@@ -12,7 +13,6 @@ import {
   type CurrentTask,
   type JobSortCriteria,
 } from '../types/cron'
-import { useCronUsers } from './useCronUsers'
 
 const useSharedCronJobs = createGlobalState(() => {
   const cronTabs = ref<Crontab[]>([])
@@ -169,7 +169,7 @@ const useSharedCronJobs = createGlobalState(() => {
     console.log('remove', task)
   }
 
-  function save(task: CronTask|CronTaskDraft) {
+  function save(task: CronTask | CronTaskDraft) {
     // TODO save new or update task from user contab, save it and reload all crontabs again
     console.log('save', task)
     console.log('cron tabs', cronTabs.value)

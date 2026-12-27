@@ -21,7 +21,7 @@ void refresh()
 </script>
 
 <template>
-  <pf-label :status="status">{{ label }}</pf-label>
+  <pf-label :status>{{ label }}</pf-label>
 </template>
 
 <style scoped></style>

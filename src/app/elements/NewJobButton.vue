@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { PfButton } from '@vue-patternfly/core'
-import type { CronTaskDraft } from '../types/cron'
 import { useCronJobs } from '../composables/useCronJobs'
+import type { CronTaskDraft } from '../types/cron'
 
 const { currentTask } = useCronJobs()
 

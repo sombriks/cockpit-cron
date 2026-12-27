@@ -29,7 +29,9 @@ function hasCronJobs(crontab: string): boolean {
 
     const scheduleName = entry.split(/\s+/, 1)[0]
     if (
-      cronSpecialSchedules.some((schedule) => schedule.value === scheduleName) &&
+      cronSpecialSchedules.some(
+        (schedule) => schedule.value === scheduleName,
+      ) &&
       entry.split(/\s+/).length > 1
     ) {
       return true

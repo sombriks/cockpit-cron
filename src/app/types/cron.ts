@@ -22,18 +22,16 @@ export const cronSpecialSchedules = [
   { label: 'Midnight', value: '@midnight', simple: false },
 ] as const
 
-export type CronSpecialSchedule =
-  (typeof cronSpecialSchedules)[number]['value']
+export type CronSpecialSchedule = (typeof cronSpecialSchedules)[number]['value']
 
 export interface CronScheduleOption {
   label: string
   value: CronSpecialSchedule
 }
 
-export const simpleScheduleOptions: CronScheduleOption[] =
-  cronSpecialSchedules
-    .filter((schedule) => schedule.simple)
-    .map(({ label, value }) => ({ label, value }))
+export const simpleScheduleOptions: CronScheduleOption[] = cronSpecialSchedules
+  .filter((schedule) => schedule.simple)
+  .map(({ label, value }) => ({ label, value }))
 
 export type CronRule =
   | { kind: 'fields'; fields: CronScheduleFields }

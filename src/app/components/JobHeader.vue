@@ -3,6 +3,8 @@ import {
   PfCard,
   PfCardBody,
   PfCardHeader,
+  PfFlex,
+  PfFlexItem,
   PfLevel,
   PfLevelItem,
   PfTitle,
@@ -26,10 +28,14 @@ const { selectedUser } = useCronJobs()
     <pf-card-header>
       <pf-level>
         <pf-level-item>
-          <DaemonStatus />
-        </pf-level-item>
-        <pf-level-item>
-          <pf-title heading-level="h1" size="xl">Cron Jobs</pf-title>
+          <pf-flex align-items="center">
+            <pf-flex-item>
+              <pf-title heading-level="h1" size="xl">Cron Jobs</pf-title>
+            </pf-flex-item>
+            <pf-flex-item>
+              <DaemonStatus />
+            </pf-flex-item>
+          </pf-flex>
         </pf-level-item>
         <pf-level-item>
           <NewJobButton v-if="running" />
@@ -42,11 +48,18 @@ const { selectedUser } = useCronJobs()
           <pf-toolbar-item>
             <UserSelection v-if="running" v-model="selectedUser" />
           </pf-toolbar-item>
-          <pf-toolbar-item> <TaskFilter v-if="running" /> </pf-toolbar-item>
+          <pf-toolbar-item class="filter-item">
+            <TaskFilter v-if="running" />
+          </pf-toolbar-item>
         </pf-toolbar-content>
       </pf-toolbar>
     </pf-card-body>
   </pf-card>
 </template>
 
-<style scoped></style>
+<style scoped>
+.filter-item {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+</style>

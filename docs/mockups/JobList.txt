@@ -1,23 +1,31 @@
-┌──────┬──────────┬─────────────────────┬──────────────────────────┬───────────┐
-│State │ User     │ Schedule            │ Command                  │ Actions   │
-├──────┼──────────┼─────────────────────┼──────────────────────────┼───────────┤
-│  ●   │ maria    │ 0 8 * * 1-5         │ /usr/local/bin/backup…   │ [Actions⌄]│
-│  ●   │ maria    │ */15 * * * *        │ /usr/bin/check-disk      │ [Actions⌄]│
-├──────┴──────────┴─────────────────────┴──────────────────────────┴───────────┤
-│ Command: /usr/local/bin/backup --destination /mnt/backup --compress --daily  │
-├──────┬──────────┬─────────────────────┬──────────────────────────┬───────────┤
-│  ○   │ root     │ @reboot             │ /opt/system/startup-…    │ [Actions⌄]│
-└──────┴──────────┴─────────────────────┴──────────────────────────┴───────────┘
+┌───┬────────┬──────────┬──────────────────┬─────────────────────────┬─────────┐
+│   │ State  │ User ↑   │ Schedule         │ Command                 │ Actions │
+├───┼────────┼──────────┼──────────────────┼─────────────────────────┼─────────┤
+│ ▸ │   ●    │ maria    │ 0 8 * * 1-5      │ /usr/local/bin/backup…  │ [⋮]     │
+│ ▸ │   ●    │ maria    │ */15 * * * *     │ /usr/bin/check-disk     │ [⋮]     │
+├───┴────────┴──────────┴──────────────────┴─────────────────────────┴─────────┤
+│ ▾ │   ●    │ maria    │ 0 8 * * 1-5      │ /usr/local/bin/backup…  │ [⋮]     │
+│   Command: /usr/local/bin/backup --destination /mnt/backup --compress --daily│
+├───┬────────┬──────────┬──────────────────┬─────────────────────────┬─────────┤
+│ ▸ │   ○    │ root     │ @reboot          │ /opt/system/startup-…   │ [⋮]     │
+├───┴────────┴──────────┴──────────────────┴─────────────────────────┴─────────┤
+│                 showing 3 of 3 jobs · 2 enabled · 1 disabled                 │
+└──────────────────────────────────────────────────────────────────────────────┘
 
-3 jobs · 2 enabled · 1 disabled                                  Updated: 09:42
-
-With an active filter:
-1 of 3 jobs shown · 1 enabled · 0 disabled                         Updated: 09:2
+---
 
 Behavior:
-- Columns are sortable; selecting a column header sorts by that column.
-- Clicking a job row expands it to show the full command; clicking it again
+- The header row uses the same column layout as the data rows (with a spacer
+  over the expand toggle).
+- Clicking a column header cycles through 3 sort states:
+  1. Ascending (↑)
+  2. Descending (↓)
+  3. Unsorted (no indicator)
+- Clicking a different column resets the previous column and sorts ascending.
+- Clicking a row's expand toggle shows the full command; clicking it again
   collapses the row. The expanded area can later hold additional job details.
-- Each row's Actions dropdown offers Edit, Remove, and Disable/Enable.
+- Each row's Actions menu offers Edit, Remove, and Disable/Enable.
 - The state column and action label reflect whether the job is enabled.
 - The command may be truncated while the row is collapsed.
+- The footer summarizes the visible/total count and enabled/disabled counts,
+  centered.

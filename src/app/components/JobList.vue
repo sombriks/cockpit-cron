@@ -3,7 +3,7 @@ import {
   PfCard,
   PfCardBody,
   PfCardFooter,
-  PfCardHeader,
+  PfDataList,
 } from '@vue-patternfly/core'
 import TaskFooter from '../controls/TaskFooter.vue'
 import TaskHeader from '../controls/TaskHeader.vue'
@@ -14,12 +14,12 @@ const { cronTasks } = useCronJobs()
 </script>
 
 <template>
-  <pf-card>
-    <pf-card-header>
-      <TaskHeader />
-    </pf-card-header>
+  <pf-card compact>
     <pf-card-body>
-      <TaskItem v-for="item in cronTasks" :key="item.id" :item />
+      <pf-data-list compact aria-label="Cron jobs">
+        <TaskHeader />
+        <TaskItem v-for="item in cronTasks" :key="item.id" :item />
+      </pf-data-list>
     </pf-card-body>
     <pf-card-footer>
       <TaskFooter />
