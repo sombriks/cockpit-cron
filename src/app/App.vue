@@ -5,6 +5,7 @@ import {
   PfStack,
   PfStackItem,
 } from '@vue-patternfly/core'
+import AppAlerts from './components/AppAlerts.vue'
 import JobHeader from './components/JobHeader.vue'
 import JobList from './components/JobList.vue'
 import JobModal from './components/JobModal.vue'
@@ -28,6 +29,7 @@ const { currentTask } = useCronJobs()
       </pf-stack>
     </pf-page-section>
     <JobModal v-if="currentTask" />
+    <AppAlerts />
   </pf-page>
 </template>
 

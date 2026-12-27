@@ -11,10 +11,7 @@ import {
 } from '@vue-patternfly/core'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useCronUsers } from '../composables/useCronUsers'
-import {
-  useValidated,
-  type ValidationRule,
-} from '../composables/useValidated'
+import { useValidated, type ValidationRule } from '../composables/useValidated'
 import type { CronUser } from '../types/cron'
 
 const props = withDefaults(defineProps<{ allUsers?: boolean }>(), {
@@ -22,7 +19,8 @@ const props = withDefaults(defineProps<{ allUsers?: boolean }>(), {
 })
 const selectedUser = defineModel<CronUser | null>({ required: true })
 
-const { usersWithCronJobs, eligibleUsers, refresh } = useCronUsers()
+const { usersWithCronJobs, eligibleUsers, isAdmin, currentUser, refresh } =
+  useCronUsers()
 
 const open = ref(false)
 const filterText = ref('')
@@ -84,7 +82,10 @@ function clearSelection() {
 
 const requiredRules = computed<ValidationRule<CronUser | null>[]>(() =>
   props.allUsers
-    ? [(user) => (!user ? { status: 'error', message: 'User is required' } : null)]
+    ? [
+        (user) =>
+          !user ? { status: 'error', message: 'User is required' } : null,
+      ]
     : [],
 )
 
@@ -97,6 +98,18 @@ const toggleStatus = computed(() => {
   if (validation.status.value === 'warning') return 'warning'
   return undefined
 })
+
+watch(
+  [isAdmin, currentUser],
+  ([admin, user]) => {
+    if (!admin && user) {
+      selectedUser.value = user
+      filterText.value = user.username
+      open.value = false
+    }
+  },
+  { immediate: true },
+)
 
 onMounted(refresh)
 </script>
@@ -113,6 +126,7 @@ onMounted(refresh)
       <pf-menu-toggle
         variant="typeahead"
         :expanded="open"
+        :disabled="!isAdmin"
         :status="toggleStatus"
         full-width
         @click="onToggleClick"
@@ -121,6 +135,7 @@ onMounted(refresh)
           <pf-text-input-group-main
             v-model="filterText"
             type="text"
+            :disabled="!isAdmin"
             :aria-label="nullOptionLabel"
             :placeholder="nullOptionLabel"
             autocomplete="off"

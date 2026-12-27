@@ -7,15 +7,8 @@ import {
   PfTextInput,
 } from '@vue-patternfly/core'
 import { computed } from 'vue'
-import {
-  useValidated,
-  type ValidationRule,
-} from '../composables/useValidated'
-import type {
-  CronRule,
-  CronRuleDraft,
-  CronScheduleFields,
-} from '../types/cron'
+import { useValidated, type ValidationRule } from '../composables/useValidated'
+import type { CronRule, CronRuleDraft, CronScheduleFields } from '../types/cron'
 
 const schedule = defineModel<CronRule | CronRuleDraft>({ required: true })
 

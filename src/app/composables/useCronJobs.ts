@@ -14,6 +14,11 @@ import {
   type JobSortCriteria,
 } from '../types/cron'
 
+interface CrontabWrite {
+  owner: CronUser
+  source: string
+}
+
 const useSharedCronJobs = createGlobalState(() => {
   const cronTabs = ref<Crontab[]>([])
   const currentTask = ref<CurrentTask>(null)
@@ -21,6 +26,10 @@ const useSharedCronJobs = createGlobalState(() => {
   const query = ref('')
   const debouncedQuery = refDebounced(query, 300)
   const sortCriteria = ref<JobSortCriteria | null>(null)
+  const pendingWrites = ref<CrontabWrite[]>([])
+  const isSaving = ref(false)
+  const saveError = ref<string | null>(null)
+  const saveSuccess = ref<string | null>(null)
 
   const allCronTasks = computed(() => {
     return cronTabs.value.flatMap((tab) => tab.tasks)
@@ -74,7 +83,7 @@ const useSharedCronJobs = createGlobalState(() => {
   })
   const totalCount = computed(() => allCronTasks.value.length)
 
-  const { isAdmin, usersWithCronJobs } = useCronUsers()
+  const { isAdmin, usersWithCronJobs, refresh: refreshUsers } = useCronUsers()
 
   function parseSchedule(schedule: string): CronRule {
     const normalizedSchedule = schedule.trim()
@@ -164,16 +173,142 @@ const useSharedCronJobs = createGlobalState(() => {
     }
   }
 
+  function formatTaskLine(task: CronTask | CronTaskDraft): string {
+    const schedule =
+      task.schedule?.kind === 'special'
+        ? task.schedule.expression
+        : task.schedule?.kind === 'fields'
+          ? Object.values(task.schedule.fields).join(' ')
+          : ''
+    const prefix = task.enabled ? '' : '# '
+    return `${prefix}${schedule} ${task.commandLine.trim()}`
+  }
+
+  function ensureTrailingNewline(source: string): string {
+    if (!source) return ''
+    return source.endsWith('\n') ? source : `${source}\n`
+  }
+
+  function getUserSource(username: string): string {
+    return (
+      cronTabs.value.find((tab) => tab.owner.username === username)?.source ??
+      ''
+    )
+  }
+
+  function appendTaskLine(source: string, line: string): string {
+    const base = ensureTrailingNewline(source)
+    return `${base}${line}\n`
+  }
+
+  function replaceTaskLine(
+    source: string,
+    originalLine: string,
+    newLine: string,
+  ): string {
+    const lines = source.split(/\r?\n/)
+    const idx = lines.findIndex((line) => line === originalLine)
+    if (idx === -1) return appendTaskLine(source, newLine)
+    lines[idx] = newLine
+    return ensureTrailingNewline(lines.join('\n'))
+  }
+
+  function removeTaskLine(source: string, originalLine: string): string {
+    const lines = source.split(/\r?\n/)
+    const idx = lines.findIndex((line) => line === originalLine)
+    if (idx !== -1) lines.splice(idx, 1)
+    const joined = lines.join('\n').replace(/\n+$/, '')
+    return joined ? `${joined}\n` : ''
+  }
+
+  async function writeUserCrontab(owner: CronUser, source: string) {
+    const command = isAdmin.value
+      ? ['crontab', '-u', owner.username, '-']
+      : ['crontab', '-']
+    const options = isAdmin.value
+      ? { superuser: 'require' as const }
+      : undefined
+    await window.cockpit.spawn(command, options).input(source)
+  }
+
   function remove(task: CronTask) {
-    // TODO remove from user contab, save it and reload all cron tabs again
-    console.log('remove', task)
+    const currentSource = getUserSource(task.owner.username)
+    pendingWrites.value = [
+      {
+        owner: task.owner,
+        source: removeTaskLine(currentSource, task.source),
+      },
+    ]
   }
 
   function save(task: CronTask | CronTaskDraft) {
-    // TODO save new or update task from user contab, save it and reload all crontabs again
-    console.log('save', task)
-    console.log('cron tabs', cronTabs.value)
+    if (!task.owner || !task.schedule) return
+    const newLine = formatTaskLine(task)
+    const isEdit = 'source' in task
+
+    if (!isEdit) {
+      const targetSource = getUserSource(task.owner.username)
+      pendingWrites.value = [
+        {
+          owner: task.owner,
+          source: appendTaskLine(targetSource, newLine),
+        },
+      ]
+      return
+    }
+
+    const originalTask =
+      currentTask.value?.mode === 'edit' ? currentTask.value.task : task
+    const oldOwner = originalTask.owner
+
+    if (oldOwner.username === task.owner.username) {
+      const currentSource = getUserSource(task.owner.username)
+      pendingWrites.value = [
+        {
+          owner: task.owner,
+          source: replaceTaskLine(currentSource, originalTask.source, newLine),
+        },
+      ]
+      return
+    }
+
+    const oldSource = getUserSource(oldOwner.username)
+    const newSource = getUserSource(task.owner.username)
+    pendingWrites.value = [
+      {
+        owner: oldOwner,
+        source: removeTaskLine(oldSource, originalTask.source),
+      },
+      {
+        owner: task.owner,
+        source: appendTaskLine(newSource, newLine),
+      },
+    ]
   }
+
+  watch(pendingWrites, async (writes) => {
+    if (writes.length === 0) return
+
+    isSaving.value = true
+    saveError.value = null
+    saveSuccess.value = null
+
+    try {
+      for (const write of writes) {
+        await writeUserCrontab(write.owner, write.source)
+      }
+      currentTask.value = null
+      saveSuccess.value = 'Crontab saved successfully'
+      await refreshUsers()
+    } catch (caught: unknown) {
+      saveError.value =
+        caught instanceof Error ? caught.message : String(caught)
+      console.error('Could not save crontab', caught)
+    } finally {
+      pendingWrites.value = []
+      isSaving.value = false
+    }
+  })
 
   watch(
     [selectedUser, usersWithCronJobs],
@@ -208,6 +343,9 @@ const useSharedCronJobs = createGlobalState(() => {
     query,
     sortCriteria,
     totalCount,
+    isSaving,
+    saveError,
+    saveSuccess,
     remove,
     save,
   }

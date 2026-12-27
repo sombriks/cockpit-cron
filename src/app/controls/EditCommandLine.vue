@@ -7,10 +7,7 @@ import {
   PfTextInput,
 } from '@vue-patternfly/core'
 import { computed } from 'vue'
-import {
-  useValidated,
-  type ValidationRule,
-} from '../composables/useValidated'
+import { useValidated, type ValidationRule } from '../composables/useValidated'
 
 const commandLine = defineModel<string>({ required: true })
 
@@ -24,10 +21,7 @@ const environmentInfo: ValidationRule<string> = () => ({
   message: 'Command must be valid in the target user environment',
 })
 
-const validation = useValidated(commandLine, [
-  requiredCommand,
-  environmentInfo,
-])
+const validation = useValidated(commandLine, [requiredCommand, environmentInfo])
 
 const pfStatus = computed(() =>
   validation.status.value === 'info' ? 'default' : validation.status.value,

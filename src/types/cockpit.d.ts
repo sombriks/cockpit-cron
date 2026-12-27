@@ -8,6 +8,10 @@ interface CockpitUserInfo {
   uid: number
 }
 
+interface CockpitSpawn<T = string> extends PromiseLike<T> {
+  input(message: string): CockpitSpawn<T>
+}
+
 interface CockpitApi {
   readonly info: { readonly user: CockpitUserInfo }
   gettext(message: string): string
@@ -15,7 +19,7 @@ interface CockpitApi {
   spawn(
     command: string[],
     options?: CockpitSpawnOptions,
-  ): PromiseLike<string>
+  ): CockpitSpawn<string>
   permission(options?: { admin?: boolean; group?: string }): CockpitPermission
 }
 

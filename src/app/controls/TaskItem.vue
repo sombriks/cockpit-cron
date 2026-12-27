@@ -18,8 +18,6 @@ import type { CronTask } from '../types/cron'
 
 const props = defineProps<{ item: CronTask }>()
 
-const { currentTask, remove, save } = useCronJobs()
-
 const expanded = ref(false)
 const actionsOpen = ref(false)
 
@@ -28,6 +26,8 @@ const scheduleText = computed(() =>
     ? props.item.schedule.expression
     : Object.values(props.item.schedule.fields).join(' '),
 )
+
+const { currentTask, remove, save } = useCronJobs()
 
 function editTask() {
   actionsOpen.value = false

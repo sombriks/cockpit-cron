@@ -21,13 +21,43 @@ import EditSimpleSchedule from '../controls/EditSimpleSchedule.vue'
 import UserSelection from '../controls/UserSelection.vue'
 import { useCronJobs } from '../composables/useCronJobs'
 
-const { currentTask, save } = useCronJobs()
-
-const taskSource = computed(() => currentTask.value?.task ?? null)
-
-const { cloned: task } = useCloned(taskSource)
+const numericField = /^[0-9*/,-]+$/
+const namedField = /^[A-Za-z0-9*/,-]+$/
 
 const scheduleMode = ref<'simple' | 'advanced'>('simple')
+
+const { currentTask, save } = useCronJobs()
+const taskSource = computed(() => currentTask.value?.task ?? null)
+const { cloned: task } = useCloned(taskSource)
+
+const modalTitle = computed(() =>
+  currentTask.value?.mode === 'edit' ? 'Edit cron job' : 'New cron job',
+)
+
+const validTask = computed(() => {
+  const current = task.value
+  if (!current) return false
+  if (!current.owner) return false
+  if (!current.commandLine.trim()) return false
+  if (!current.schedule) return false
+
+  if (current.schedule.kind === 'special') {
+    return current.schedule.expression !== ''
+  }
+
+  const { minute, hour, dayOfMonth, month, dayOfWeek } = current.schedule.fields
+  return (
+    numericField.test(minute) &&
+    numericField.test(hour) &&
+    numericField.test(dayOfMonth) &&
+    namedField.test(month) &&
+    namedField.test(dayOfWeek)
+  )
+})
+
+function doSave() {
+  if (validTask.value && task.value) save(task.value)
+}
 
 watch(
   taskSource,
@@ -55,39 +85,6 @@ watch(scheduleMode, (mode) => {
     task.value.schedule = { kind: 'special', expression: '' }
   }
 })
-
-const modalTitle = computed(() =>
-  currentTask.value?.mode === 'edit' ? 'Edit cron job' : 'New cron job',
-)
-
-const numericField = /^[0-9*/,-]+$/
-const namedField = /^[A-Za-z0-9*/,-]+$/
-
-const validTask = computed(() => {
-  const current = task.value
-  if (!current) return false
-  if (!current.owner) return false
-  if (!current.commandLine.trim()) return false
-  if (!current.schedule) return false
-
-  if (current.schedule.kind === 'special') {
-    return current.schedule.expression !== ''
-  }
-
-  const { minute, hour, dayOfMonth, month, dayOfWeek } =
-    current.schedule.fields
-  return (
-    numericField.test(minute) &&
-    numericField.test(hour) &&
-    numericField.test(dayOfMonth) &&
-    namedField.test(month) &&
-    namedField.test(dayOfWeek)
-  )
-})
-
-function doSave() {
-  if (validTask.value && task.value) save(task.value)
-}
 </script>
 
 <template>
@@ -139,11 +136,7 @@ function doSave() {
           </pf-button>
         </pf-level-item>
         <pf-level-item>
-          <pf-button
-            variant="primary"
-            :disabled="!validTask"
-            @click="doSave"
-          >
+          <pf-button variant="primary" :disabled="!validTask" @click="doSave">
             Save job
           </pf-button>
         </pf-level-item>

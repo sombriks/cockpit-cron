@@ -8,15 +8,15 @@ import {
   PfHelperTextItem,
 } from '@vue-patternfly/core'
 import { computed } from 'vue'
-import {
-  useValidated,
-  type ValidationRule,
-} from '../composables/useValidated'
+import { useValidated, type ValidationRule } from '../composables/useValidated'
 import {
   simpleScheduleOptions,
   type CronRuleDraft,
   type CronSpecialSchedule,
 } from '../types/cron'
+
+const requiredSchedule: ValidationRule<CronSpecialSchedule | ''> = (value) =>
+  value === '' ? { status: 'error', message: 'Schedule is required' } : null
 
 const schedule = defineModel<CronRuleDraft>({ required: true })
 
@@ -28,9 +28,6 @@ const selectedSchedule = computed<CronSpecialSchedule | ''>({
     schedule.value = expression ? { kind: 'special', expression } : null
   },
 })
-
-const requiredSchedule: ValidationRule<CronSpecialSchedule | ''> = (value) =>
-  value === '' ? { status: 'error', message: 'Schedule is required' } : null
 
 const validation = useValidated(selectedSchedule, [requiredSchedule])
 
