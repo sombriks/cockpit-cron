@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import {
+  PfPage,
+  PfPageSection,
+  PfStack,
+  PfStackItem,
+} from '@vue-patternfly/core'
 import JobHeader from './components/JobHeader.vue'
 import JobList from './components/JobList.vue'
 import JobModal from './components/JobModal.vue'
@@ -10,7 +16,23 @@ const { currentTask } = useCronJobs()
 </script>
 
 <template>
-  <JobHeader />
-  <JobList v-if="running" />
-  <JobModal v-if="currentTask" />
+  <pf-page>
+    <pf-page-section>
+      <pf-stack has-gutter>
+        <pf-stack-item>
+          <JobHeader />
+        </pf-stack-item>
+        <pf-stack-item>
+          <JobList v-if="running" />
+        </pf-stack-item>
+      </pf-stack>
+    </pf-page-section>
+    <JobModal v-if="currentTask" />
+  </pf-page>
 </template>
+
+<style scoped>
+[has-gutter] {
+  gap: 1rem;
+}
+</style>

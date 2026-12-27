@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useCloned } from '@vueuse/core'
+import {
+  PfButton,
+  PfModal,
+  PfModalBody,
+  PfModalFooter,
+  PfModalHeader,
+} from '@vue-patternfly/core'
 import EditAdvancedSchedule from '../controls/EditAdvancedSchedule.vue'
 import EditCommandLine from '../controls/EditCommandLine.vue'
 import EditSimpleSchedule from '../controls/EditSimpleSchedule.vue'
@@ -21,15 +28,20 @@ function doSave() {
 </script>
 
 <template>
-  <div v-if="task">
-    <UserSelection allUsers v-model="task.owner" />
-    <p><input type="checkbox" v-model="task.enabled" /></p>
-    <EditCommandLine v-model="task.commandLine" />
-    <EditSimpleSchedule v-model="task.schedule" />
-    <EditAdvancedSchedule v-model="task.schedule" />
-    <button @click="currentTask = null">cancel</button>
-    <button @click="doSave">save</button>
-  </div>
+  <pf-modal v-if="task" open no-close max-width="min(70vw, 40rem)">
+    <pf-modal-header title="Basic modal" />
+    <pf-modal-body>
+      <UserSelection allUsers v-model="task.owner" />
+      <p><input type="checkbox" v-model="task.enabled" /></p>
+      <EditCommandLine v-model="task.commandLine" />
+      <EditSimpleSchedule v-model="task.schedule" />
+      <EditAdvancedSchedule v-model="task.schedule" />
+    </pf-modal-body>
+    <pf-modal-footer>
+      <pf-button variant="primary" @click="doSave">Confirm</pf-button>
+      <pf-button variant="link" @click="currentTask = null">Cancel</pf-button>
+    </pf-modal-footer>
+  </pf-modal>
 </template>
 
 <style scoped></style>

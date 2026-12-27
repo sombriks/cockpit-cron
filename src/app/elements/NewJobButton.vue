@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PfButton } from '@vue-patternfly/core'
 import type { CronTaskDraft } from '../types/cron'
 import { useCronJobs } from '../composables/useCronJobs'
 
@@ -17,7 +18,7 @@ function newTask() {
 </script>
 
 <template>
-  <button @click="newTask">new task</button>
+  <pf-button variant="primary" @click="newTask">+ New task</pf-button>
 </template>
 
 <style scoped></style>
