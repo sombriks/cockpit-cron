@@ -1,8 +1,13 @@
 # [Cockpit Cron][repo1]
 
+[![Node.js CI](https://github.com/sombriks/cockpit-cron/actions/workflows/node.js.yml/badge.svg)](https://github.com/sombriks/cockpit-cron/actions/workflows/node.js.yml)
+
+
+
 Sample cron admin tool
 
 [repo1]: https://github.com/sombriks/cockpit-cron
+
 ---
 
 ## [my-cockpit-starter-vue][repo]
