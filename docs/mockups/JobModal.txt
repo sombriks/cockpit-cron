@@ -22,9 +22,8 @@ Advanced schedule (when Advanced is selected):
 ┌─ Schedule ───────────────────────────────────────────────────────────────────┐
 │ ○ Simple    ● Advanced                                                       │
 │                                                                              │
-│ Minute       [30____]   Hour         [8______]                               │
-│ Day of month [*_____]   Month        [*______]                               │
-│ Day of week  [*_____]                                                        │
+│ Minute       [30____]   Hour         [8______]   Day of month [*_____]       │
+│ Month        [*_____]   Day of week  [*______]                               │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
 
