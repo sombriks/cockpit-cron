@@ -8,7 +8,7 @@ const { currentTask } = useCronJobs()
 function newTask() {
   const task: CronTaskDraft = {
     owner: null,
-    enabled: true,
+    enabled: false,
     commandLine: '',
     schedule: null,
   }

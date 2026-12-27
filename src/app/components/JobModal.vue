@@ -7,6 +7,7 @@ import {
   PfModalBody,
   PfModalFooter,
   PfModalHeader,
+  PfSwitch,
 } from '@vue-patternfly/core'
 import EditAdvancedSchedule from '../controls/EditAdvancedSchedule.vue'
 import EditCommandLine from '../controls/EditCommandLine.vue'
@@ -32,7 +33,7 @@ function doSave() {
     <pf-modal-header title="Basic modal" />
     <pf-modal-body>
       <UserSelection allUsers v-model="task.owner" />
-      <p><input type="checkbox" v-model="task.enabled" /></p>
+      <p><pf-switch v-model:checked="task.enabled" label="Job is enabled" /></p>
       <EditCommandLine v-model="task.commandLine" />
       <EditSimpleSchedule v-model="task.schedule" />
       <EditAdvancedSchedule v-model="task.schedule" />
