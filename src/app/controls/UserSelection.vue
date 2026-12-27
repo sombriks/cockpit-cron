@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import {
+  PfFormHelperText,
+  PfHelperText,
+  PfHelperTextItem,
   PfMenuItem,
   PfMenuToggle,
   PfSelect,
@@ -8,6 +11,10 @@ import {
 } from '@vue-patternfly/core'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useCronUsers } from '../composables/useCronUsers'
+import {
+  useValidated,
+  type ValidationRule,
+} from '../composables/useValidated'
 import type { CronUser } from '../types/cron'
 
 const props = withDefaults(defineProps<{ allUsers?: boolean }>(), {
@@ -49,9 +56,13 @@ const selectedUsername = computed<string | null>({
   },
 })
 
-watch(selectedUser, (user) => {
-  if (!open.value) filterText.value = user?.username ?? ''
-})
+watch(
+  selectedUser,
+  (user) => {
+    if (!open.value) filterText.value = user?.username ?? ''
+  },
+  { immediate: true },
+)
 
 function onToggleClick() {
   open.value = !open.value
@@ -64,6 +75,28 @@ function onInputClick() {
 function onSelect() {
   open.value = false
 }
+
+function clearSelection() {
+  selectedUser.value = null
+  filterText.value = ''
+  open.value = false
+}
+
+const requiredRules = computed<ValidationRule<CronUser | null>[]>(() =>
+  props.allUsers
+    ? [(user) => (!user ? { status: 'error', message: 'User is required' } : null)]
+    : [],
+)
+
+const validation = useValidated(selectedUser, requiredRules)
+
+const toggleStatus = computed(() => {
+  if (!props.allUsers) return undefined
+  if (validation.status.value === 'error') return 'danger'
+  if (validation.status.value === 'success') return 'success'
+  if (validation.status.value === 'warning') return 'warning'
+  return undefined
+})
 
 onMounted(refresh)
 </script>
@@ -80,6 +113,7 @@ onMounted(refresh)
       <pf-menu-toggle
         variant="typeahead"
         :expanded="open"
+        :status="toggleStatus"
         full-width
         @click="onToggleClick"
       >
@@ -91,12 +125,15 @@ onMounted(refresh)
             :placeholder="nullOptionLabel"
             autocomplete="off"
             @click="onInputClick"
+            @blur="props.allUsers && validation.validate()"
           />
         </pf-text-input-group>
       </pf-menu-toggle>
     </template>
 
-    <pf-menu-item :item-id="null">{{ nullOptionLabel }}</pf-menu-item>
+    <pf-menu-item :item-id="null" @click="clearSelection">
+      {{ nullOptionLabel }}
+    </pf-menu-item>
     <pf-menu-item
       v-for="user in filteredUsers"
       :key="user.username"
@@ -108,6 +145,13 @@ onMounted(refresh)
       No results found
     </pf-menu-item>
   </pf-select>
+  <pf-form-helper-text v-if="props.allUsers && validation.message.value">
+    <pf-helper-text>
+      <pf-helper-text-item variant="error">
+        {{ validation.message.value }}
+      </pf-helper-text-item>
+    </pf-helper-text>
+  </pf-form-helper-text>
 </template>
 
 <style scoped></style>

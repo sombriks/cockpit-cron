@@ -60,10 +60,33 @@ const modalTitle = computed(() =>
   currentTask.value?.mode === 'edit' ? 'Edit cron job' : 'New cron job',
 )
 
-const validTask = computed(() => task?.value) // implement validations
+const numericField = /^[0-9*/,-]+$/
+const namedField = /^[A-Za-z0-9*/,-]+$/
+
+const validTask = computed(() => {
+  const current = task.value
+  if (!current) return false
+  if (!current.owner) return false
+  if (!current.commandLine.trim()) return false
+  if (!current.schedule) return false
+
+  if (current.schedule.kind === 'special') {
+    return current.schedule.expression !== ''
+  }
+
+  const { minute, hour, dayOfMonth, month, dayOfWeek } =
+    current.schedule.fields
+  return (
+    numericField.test(minute) &&
+    numericField.test(hour) &&
+    numericField.test(dayOfMonth) &&
+    namedField.test(month) &&
+    namedField.test(dayOfWeek)
+  )
+})
 
 function doSave() {
-  if (validTask.value) save(validTask.value)
+  if (validTask.value && task.value) save(task.value)
 }
 </script>
 
@@ -116,7 +139,13 @@ function doSave() {
           </pf-button>
         </pf-level-item>
         <pf-level-item>
-          <pf-button variant="primary" @click="doSave">Save job</pf-button>
+          <pf-button
+            variant="primary"
+            :disabled="!validTask"
+            @click="doSave"
+          >
+            Save job
+          </pf-button>
         </pf-level-item>
       </pf-level>
     </pf-modal-footer>
